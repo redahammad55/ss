@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>🌙 تلاوة سورة الإسراء - إعداد رضا حماد</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- 🔗 ربط مكتبة Phaser -->
+<script src="reda/phaser.min.js"></script>
+
+<style>
+body { font-family: "Cairo", sans-serif; direction: rtl; margin: 0; padding: 0;
+  text-align: center; background: linear-gradient(135deg,#e0f7fa,#fce4ec);
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+#intro { position:absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(135deg,#b2dfdb,#f8bbd0,#c8e6c9);
+  display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; font-size:32px; color:#004d40; font-weight:bold; opacity:0; animation:fadeIn 3s forwards; text-shadow:2px 2px 6px rgba(0,0,0,0.2); }
+#intro span { display:block; margin-top:20px; font-size:26px; color:#00695c; }
+@keyframes fadeIn { from {opacity:0; transform:scale(0.9);} to {opacity:1; transform:scale(1);} }
+.container { display:none; background:#ffffffcc; border-radius:30px; box-shadow:0 0 25px rgba(0,0,0,0.15); padding:50px; width:85%; max-width:800px; transition:all 0.3s ease; animation:showUp 1s ease; }
+@keyframes showUp { from{opacity:0; transform:translateY(30px);} to{opacity:1; transform:translateY(0);} }
+h2 { color:#00796b; font-size:34px; margin-bottom:25px; }
+.ayah { font-size:28px; color:#004d40; line-height:2; font-weight:bold; min-height:150px; transition: opacity 0.5s ease; }
+.buttons { display:flex; justify-content:center; flex-wrap:wrap; gap:15px; margin-top:35px; }
+button { background: linear-gradient(135deg,#26a69a,#00796b); color:white; border:none; padding:14px 32px; border-radius:40px; font-size:20px; cursor:pointer; transition:0.3s; box-shadow:0 5px 12px rgba(0,0,0,0.25); }
+button:hover { background: linear-gradient(135deg,#004d40,#00695c); transform:scale(1.07); }
+</style>
+</head>
+<body>
+
+<div id="intro">
+🌿 اللّٰهُمَّ اجْعَلْ هٰذَا العَمَلَ وَمَا يَلِيهِ عِلْمًا نَافِعًا 🌿  
+<span>وَانْفَعْ بِهِ وَتَقَبَّلْهُ عَنْ أَبِي</span>
+</div>
+
+<div class="container" id="main">
+  <h2>🌙 سورة الإسراء - عرض تفاعلي</h2>
+  <div id="ayah" class="ayah">اضغط "ابدأ" لبدء التلاوة 🌙</div>
+  <div class="buttons">
+    <button onclick="prevAyah()">⬅️ السابق</button>
+    <button onclick="repeatAyah()">🔁 تكرار</button>
+    <button onclick="pauseAyah()">⏸️ توقف مؤقت</button>
+    <button onclick="resumeAyah()">▶️ استئناف</button>
+    <button onclick="nextAyah()">➡️ التالي</button>
+    <button onclick="startRecitation()">📖 ابدأ</button>
+  </div>
+</div>
+
+<script>
+// ---------------- بيانات الآيات ----------------
+function getAyat() {
+  const raw = [
+    ["1","وأَنَّ الَّذِينَ لاَ يُؤْمِنُونَ بِالآخِرَةِ أَعْتَدْنَا لَهُمْ عَذَابًا أَلِيمًا"],
+    ["2","وَيَدْعُ الإِنسَانُ بِالشَّرِّ دُعَاءَهُ بِالْخَيْرِ وَكَانَ الإِنسَانُ عَجُولاً"],
+    ["3","وَجَعَلْنَا اللَّيْلَ وَالنَّهَارَ آيَتَيْنِ فَمَحَوْنَا آيَةَ اللَّيْلِ..."]
+  ];
+  return raw.map(a => a[1]);
+}
+
+const ayat = getAyat();
+let current = 0;
+const ayahDiv = document.getElementById("ayah");
+const audio = new Audio();
+let pausedTime = 0;
+
+function playAyah() {
+  const src = `الأصوات/${current+1}.mp3`;
+  audio.src = src;
+  audio.currentTime = 0;
+  audio.play().catch(()=>{});
+}
+
+function showAyah() {
+  ayahDiv.style.opacity = 0;
+  setTimeout(()=> {
+    ayahDiv.textContent = ayat[current];
+    ayahDiv.style.opacity = 1;
+    playAyah();
+    pausedTime = 0;
+  }, 300);
+}
+
+function nextAyah() { if (current < ayat.length - 1) { current++; showAyah(); } }
+function prevAyah() { if (current > 0) { current--; showAyah(); } }
+function repeatAyah() { showAyah(); }
+function pauseAyah() { pausedTime = audio.currentTime; audio.pause(); }
+function resumeAyah() { audio.currentTime = pausedTime || 0; audio.play(); }
+function startRecitation() { current = 0; pausedTime = 0; showAyah(); }
+
+setTimeout(()=> {
+  document.getElementById("intro").style.opacity = "0";
+  setTimeout(()=> {
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("main").style.display = "block";
+  }, 1000);
+}, 8000);
+</script>
+
+</body>
+</html>
